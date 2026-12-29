@@ -4,6 +4,6 @@
   "description": "Zero-dependency PHP 8.1+ and Laravel SDK for Suprsonic unified APIs: Google SERP ($3/1k), JS Markdown scraping ($1-$5/1k), screenshots ($15/1k), email verification ($6/1k), company enrichment ($10/1k), tech stack ($2/1k), deep research, transcription, TTS, and cloud video downloads.",
   "rules": [
     "Install with composer require suprsonic/suprsonic and set SUPRSONIC_API_KEY (25 free credits at https://suprsonic.ai/get-api-key).",
-    "Failed API calls cost $0 and prepaid credits ($9 Starter Pack = 500 credits) never expire."
+    "Failed API calls cost $0 and prepaid credits ($9 Starter Pack = 500 credits) are valid for 12 months."
   ]
 }

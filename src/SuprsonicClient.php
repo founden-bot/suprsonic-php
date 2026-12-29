@@ -135,7 +135,7 @@ final class SuprsonicClient
             'Authorization: Bearer ' . $this->apiKey,
             'Accept: application/json',
             'Content-Type: application/json',
-            'User-Agent: suprsonic-php/0.1.0',
+            'User-Agent: suprsonic-php/0.1.1',
         ];
 
         if ($this->transport !== null) {
@@ -165,13 +165,22 @@ final class SuprsonicClient
         $payload = is_array($decoded) ? $decoded : ['raw' => $raw];
 
         if ($status < 200 || $status >= 300) {
-            $detail = is_string($payload['detail'] ?? null)
-                ? $payload['detail']
-                : (is_string($payload['error'] ?? null) ? $payload['error'] : (is_string($payload['message'] ?? null) ? $payload['message'] : $raw));
+            // The API's refusal, wherever its answer carries it. Its message says what to do next and holds the link.
+            $refusal = is_array($payload['error'] ?? null) ? $payload['error']
+                : (is_array($payload['detail'] ?? null) ? $payload['detail'] : []);
+            $detail = $raw;
+            foreach ([$refusal['message'] ?? null, $refusal['detail'] ?? null, $refusal['title'] ?? null,
+                $payload['detail'] ?? null, $payload['error'] ?? null, $payload['message'] ?? null] as $said) {
+                if (is_string($said) && $said !== '') {
+                    $detail = $said;
+                    break;
+                }
+            }
             if ($status === 402) {
-                $detailArr = is_array($payload['detail'] ?? null) ? $payload['detail'] : [];
-                $packLink = $payload['pack_pay_link'] ?? ($detailArr['pack_pay_link'] ?? self::STARTER_PACK_URL);
-                $detail .= ' | Add 500 non-expiring credits ($9): ' . (string) $packLink;
+                $link = is_string($refusal['payment_url'] ?? null) ? $refusal['payment_url'] : self::STARTER_PACK_URL;
+                if (!str_contains($detail, $link)) {
+                    $detail .= ' Add 500 prepaid credits ($9): ' . $link;
+                }
             }
             throw new SuprsonicException('HTTP ' . $status . ': ' . $detail, $status, $payload);
         }

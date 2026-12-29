@@ -48,4 +48,24 @@ final class SuprsonicClientTest extends TestCase
             $this->assertStringContainsString('utm_campaign=out_of_credits', $e->getMessage());
         }
     }
+
+    /** The API's answer to a key without credits, as it stood on 29 December 2026 (the link's signed part replaced). */
+    public function test402SaysWhatTheApiSays(): void
+    {
+        $pay = 'https://suprsonic.ai/api/subscription/pack-pay/SIGNED';
+        $said = "This call needs 1 credit. Keep going now: \$9 buys 500 credits once, at {$pay}.";
+        $refusal = ['status' => 402, 'detail' => 'This call needs 1 credit.', 'payment_url' => $pay, 'message' => $said];
+        foreach ([['success' => false, 'error' => $refusal], ['detail' => $refusal]] as $answer) {
+            $client = new SuprsonicClient(
+                apiKey: 'omk_test_key',
+                transport: static fn (): array => [402, json_encode($answer)],
+            );
+            try {
+                $client->search('laravel');
+                $this->fail('Expected SuprsonicException');
+            } catch (SuprsonicException $e) {
+                $this->assertSame('HTTP 402: ' . $said, $e->getMessage());
+            }
+        }
+    }
 }
